@@ -1,0 +1,252 @@
+@model TaxAppealPlatform.Application.DTOs.TaxAppealDto
+@{
+    ViewData["Title"] = "Tax Appeal Details";
+}
+
+<!-- 
+    Tax Appeal Details View
+    
+    Enterprise jQuery Practices:
+    1. Data Attributes - Use data-* attributes for JavaScript hooks
+    2. Progressive Enhancement - All functionality works without JS
+    3. AJAX for Dynamic Content - Load related data asynchronously
+    4. Event Handling - Proper event delegation and cleanup
+    5. Error Recovery - Graceful degradation on AJAX failures
+-->
+
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a asp-action="Index">Tax Appeals</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Appeal Details</li>
+                </ol>
+            </nav>
+            <h2>Tax Appeal Details</h2>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Main Appeal Information -->
+        <div class="col-md-8">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Appeal Information</h5>
+                </div>
+                <div class="card-body">
+                    <dl class="row">
+                        <dt class="col-sm-4">Appeal ID:</dt>
+                        <dd class="col-sm-8"><code>@Model.Id</code></dd>
+
+                        <dt class="col-sm-4">Status:</dt>
+                        <dd class="col-sm-8">
+                            <span class="badge bg-@GetStatusBadgeClass(Model.Status)">@Model.Status</span>
+                        </dd>
+
+                        <dt class="col-sm-4">Tax Year:</dt>
+                        <dd class="col-sm-8">@Model.TaxYear</dd>
+
+                        <dt class="col-sm-4">Property Address:</dt>
+                        <dd class="col-sm-8">@Model.PropertyAddress</dd>
+
+                        <dt class="col-sm-4">Customer:</dt>
+                        <dd class="col-sm-8">@Model.CustomerName</dd>
+
+                        <dt class="col-sm-4">Agent:</dt>
+                        <dd class="col-sm-8">@Model.AgentName</dd>
+
+                        <dt class="col-sm-4">Original Tax Amount:</dt>
+                        <dd class="col-sm-8">$@Model.OriginalTaxAmount.ToString("N2")</dd>
+
+                        @if (Model.AppealedTaxAmount.HasValue)
+                        {
+                            <dt class="col-sm-4">Appealed Tax Amount:</dt>
+                            <dd class="col-sm-8">$@Model.AppealedTaxAmount.Value.ToString("N2")</dd>
+                        }
+
+                        @if (Model.FinalTaxAmount.HasValue)
+                        {
+                            <dt class="col-sm-4">Final Tax Amount:</dt>
+                            <dd class="col-sm-8">$@Model.FinalTaxAmount.Value.ToString("N2")</dd>
+                        }
+
+                        @if (Model.EstimatedSavings.HasValue)
+                        {
+                            <dt class="col-sm-4">Estimated Savings:</dt>
+                            <dd class="col-sm-8">
+                                <span class="text-success fw-bold">$@Model.EstimatedSavings.Value.ToString("N2")</span>
+                            </dd>
+                        }
+
+                        @if (Model.ActualSavings.HasValue)
+                        {
+                            <dt class="col-sm-4">Actual Savings:</dt>
+                            <dd class="col-sm-8">
+                                <span class="text-success fw-bold">$@Model.ActualSavings.Value.ToString("N2")</span>
+                            </dd>
+                        }
+
+                        @if (Model.FiledDate.HasValue)
+                        {
+                            <dt class="col-sm-4">Filed Date:</dt>
+                            <dd class="col-sm-8">@Model.FiledDate.Value.ToString("MM/dd/yyyy HH:mm")</dd>
+                        }
+
+                        @if (Model.HearingDate.HasValue)
+                        {
+                            <dt class="col-sm-4">Hearing Date:</dt>
+                            <dd class="col-sm-8">@Model.HearingDate.Value.ToString("MM/dd/yyyy HH:mm")</dd>
+                        }
+
+                        @if (Model.DecisionDate.HasValue)
+                        {
+                            <dt class="col-sm-4">Decision Date:</dt>
+                            <dd class="col-sm-8">@Model.DecisionDate.Value.ToString("MM/dd/yyyy HH:mm")</dd>
+                        }
+
+                        @if (!string.IsNullOrEmpty(Model.AppealReason))
+                        {
+                            <dt class="col-sm-4">Appeal Reason:</dt>
+                            <dd class="col-sm-8">@Model.AppealReason</dd>
+                        }
+
+                        @if (!string.IsNullOrEmpty(Model.DecisionNotes))
+                        {
+                            <dt class="col-sm-4">Decision Notes:</dt>
+                            <dd class="col-sm-8">@Model.DecisionNotes</dd>
+                        }
+                    </dl>
+                </div>
+            </div>
+
+            <!-- Documents Section (loaded via AJAX) -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Documents</h5>
+                </div>
+                <div class="card-body" id="documentsContainer" data-appeal-id="@Model.Id">
+                    <div class="text-center">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Loading documents...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar Actions -->
+        <div class="col-md-4">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a asp-action="Index" class="btn btn-secondary">
+                            <i class="bi bi-arrow-left"></i> Back to List
+                        </a>
+                        @if (Model.Status == "Draft")
+                        {
+                            <button type="button" class="btn btn-primary" id="fileAppealBtn" data-appeal-id="@Model.Id">
+                                <i class="bi bi-file-earmark-check"></i> File Appeal
+                            </button>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <!-- Timeline -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Timeline</h5>
+                </div>
+                <div class="card-body">
+                    <div class="timeline">
+                        <div class="timeline-item">
+                            <div class="timeline-marker"></div>
+                            <div class="timeline-content">
+                                <strong>Created</strong>
+                                <p class="text-muted small">@Model.CreatedAt.ToString("MM/dd/yyyy HH:mm")</p>
+                            </div>
+                        </div>
+                        @if (Model.FiledDate.HasValue)
+                        {
+                            <div class="timeline-item">
+                                <div class="timeline-marker"></div>
+                                <div class="timeline-content">
+                                    <strong>Filed</strong>
+                                    <p class="text-muted small">@Model.FiledDate.Value.ToString("MM/dd/yyyy HH:mm")</p>
+                                </div>
+                            </div>
+                        }
+                        @if (Model.HearingDate.HasValue)
+                        {
+                            <div class="timeline-item">
+                                <div class="timeline-marker"></div>
+                                <div class="timeline-content">
+                                    <strong>Hearing Scheduled</strong>
+                                    <p class="text-muted small">@Model.HearingDate.Value.ToString("MM/dd/yyyy HH:mm")</p>
+                                </div>
+                            </div>
+                        }
+                        @if (Model.DecisionDate.HasValue)
+                        {
+                            <div class="timeline-item">
+                                <div class="timeline-marker"></div>
+                                <div class="timeline-content">
+                                    <strong>Decision Made</strong>
+                                    <p class="text-muted small">@Model.DecisionDate.Value.ToString("MM/dd/yyyy HH:mm")</p>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@functions {
+    private string GetStatusBadgeClass(string status)
+    {
+        return status switch
+        {
+            "Draft" => "secondary",
+            "Filed" => "primary",
+            "UnderReview" => "warning",
+            "HearingScheduled" => "info",
+            "Closed" => "success",
+            "Withdrawn" => "danger",
+            _ => "secondary"
+        };
+    }
+}
+
+@section Scripts {
+    <script src="~/js/taxAppeals.js" asp-append-version="true"></script>
+    <script>
+        // Initialize Details page functionality
+        (function ($) {
+            'use strict';
+
+            $(document).ready(function () {
+                // Load documents asynchronously
+                if (typeof TaxAppealPlatform !== 'undefined' && TaxAppealPlatform.TaxAppeals) {
+                    TaxAppealPlatform.TaxAppeals.loadDocuments('@Model.Id');
+                }
+
+                // Handle file appeal button
+                $('#fileAppealBtn').on('click', function () {
+                    var appealId = $(this).data('appeal-id');
+                    if (confirm('Are you sure you want to file this appeal?')) {
+                        // This would typically make an AJAX call to file the appeal
+                        alert('File appeal functionality would be implemented here');
+                    }
+                });
+            });
+        })(jQuery);
+    </script>
+}
+
+

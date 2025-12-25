@@ -1,0 +1,217 @@
+@model TaxAppealPlatform.Application.DTOs.AgentDashboardDto
+@{
+    ViewData["Title"] = "Agent Dashboard";
+}
+
+<!-- 
+    Agent Dashboard View
+    
+    Enterprise jQuery Practices:
+    1. Charts/Graphs - Use Chart.js or similar for data visualization
+    2. Auto-refresh - Periodically refresh dashboard data
+    3. Real-time Updates - WebSocket or SignalR for live updates
+    4. Responsive Design - Mobile-friendly dashboard
+    5. Data Export - Export dashboard data to CSV/Excel
+-->
+
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a asp-controller="Agents" asp-action="Index">Agents</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Dashboard</li>
+                </ol>
+            </nav>
+            <h2>Agent Dashboard</h2>
+            <p class="text-muted">Performance overview for @Model.Agent.FullName</p>
+        </div>
+    </div>
+
+    <!-- Agent Info Card -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <h5>@Model.Agent.FullName</h5>
+                            <p class="text-muted mb-0">@Model.Agent.Email</p>
+                            <p class="text-muted">@Model.Agent.PhoneNumber</p>
+                        </div>
+                        <div class="col-md-3">
+                            <strong>License Number:</strong><br />
+                            @Model.Agent.LicenseNumber
+                            @if (!Model.Agent.IsLicenseValid)
+                            {
+                                <span class="badge bg-warning ms-2">Expired</span>
+                            }
+                        </div>
+                        <div class="col-md-3">
+                            <strong>Status:</strong><br />
+                            <span class="badge bg-@(Model.Agent.IsActive ? "success" : "secondary")">
+                                @(Model.Agent.IsActive ? "Active" : "Inactive")
+                            </span>
+                        </div>
+                        <div class="col-md-3">
+                            <strong>Total Appeals:</strong><br />
+                            <span class="h4">@Model.TotalAppeals</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h3 class="text-primary">@Model.TotalAppeals</h3>
+                    <p class="text-muted mb-0">Total Appeals</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h3 class="text-info">@Model.FiledAppeals</h3>
+                    <p class="text-muted mb-0">Filed Appeals</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h3 class="text-success">@Model.ClosedAppeals</h3>
+                    <p class="text-muted mb-0">Closed Appeals</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h3 class="text-success">$@Model.TotalSavings.ToString("N2")</h3>
+                    <p class="text-muted mb-0">Total Savings</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Appeals -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Recent Appeals</h5>
+                    <button type="button" class="btn btn-sm btn-outline-primary" id="refreshRecentAppeals">
+                        <i class="bi bi-arrow-clockwise"></i> Refresh
+                    </button>
+                </div>
+                <div class="card-body">
+                    @if (Model.RecentAppeals.Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>Tax Year</th>
+                                        <th>Status</th>
+                                        <th>Amount</th>
+                                        <th>Date</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var appeal in Model.RecentAppeals)
+                                    {
+                                        <tr>
+                                            <td>@appeal.TaxYear</td>
+                                            <td>
+                                                <span class="badge bg-secondary">@appeal.Status</span>
+                                            </td>
+                                            <td>$@appeal.OriginalTaxAmount.ToString("N2")</td>
+                                            <td>@appeal.CreatedAt.ToString("MM/dd/yyyy")</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="text-muted">No recent appeals.</p>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Upcoming Hearings -->
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Upcoming Hearings</h5>
+                    <button type="button" class="btn btn-sm btn-outline-primary" id="refreshHearings">
+                        <i class="bi bi-arrow-clockwise"></i> Refresh
+                    </button>
+                </div>
+                <div class="card-body">
+                    @if (Model.UpcomingHearings.Any())
+                    {
+                        <div class="list-group">
+                            @foreach (var hearing in Model.UpcomingHearings)
+                            {
+                                <div class="list-group-item">
+                                    <div class="d-flex w-100 justify-content-between">
+                                        <h6 class="mb-1">Tax Year @hearing.TaxYear</h6>
+                                        <small>@hearing.HearingDate?.ToString("MM/dd/yyyy HH:mm")</small>
+                                    </div>
+                                    <p class="mb-1">
+                                        <span class="badge bg-info">@hearing.Status</span>
+                                    </p>
+                                </div>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="text-muted">No upcoming hearings.</p>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/agents.js" asp-append-version="true"></script>
+    <script>
+        // Initialize Dashboard functionality
+        (function ($) {
+            'use strict';
+
+            $(document).ready(function () {
+                if (typeof TaxAppealPlatform !== 'undefined' && TaxAppealPlatform.Agents) {
+                    TaxAppealPlatform.Agents.initDashboard('@Model.Agent.Id');
+                }
+
+                // Refresh buttons
+                $('#refreshRecentAppeals, #refreshHearings').on('click', function () {
+                    var $btn = $(this);
+                    var originalHtml = $btn.html();
+                    $btn.html('<span class="spinner-border spinner-border-sm"></span> Refreshing...');
+                    $btn.prop('disabled', true);
+
+                    // Simulate refresh (in real app, this would make an AJAX call)
+                    setTimeout(function () {
+                        $btn.html(originalHtml);
+                        $btn.prop('disabled', false);
+                        alert('Data refreshed!');
+                    }, 1000);
+                });
+            });
+        })(jQuery);
+    </script>
+}
+
+

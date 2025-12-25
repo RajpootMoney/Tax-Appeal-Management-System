@@ -1,0 +1,85 @@
+@model TaxAppealPlatform.Application.DTOs.AgentDto
+@{
+    ViewData["Title"] = "Agent Details";
+}
+
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a asp-action="Index">Agents</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Agent Details</li>
+                </ol>
+            </nav>
+            <h2>Agent Details</h2>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Agent Information</h5>
+                </div>
+                <div class="card-body">
+                    <dl class="row">
+                        <dt class="col-sm-4">Name:</dt>
+                        <dd class="col-sm-8">@Model.FullName</dd>
+
+                        <dt class="col-sm-4">Email:</dt>
+                        <dd class="col-sm-8">@Model.Email</dd>
+
+                        <dt class="col-sm-4">Phone:</dt>
+                        <dd class="col-sm-8">@Model.PhoneNumber</dd>
+
+                        <dt class="col-sm-4">License Number:</dt>
+                        <dd class="col-sm-8">
+                            @Model.LicenseNumber
+                            @if (!Model.IsLicenseValid)
+                            {
+                                <span class="badge bg-warning ms-2">Expired</span>
+                            }
+                        </dd>
+
+                        <dt class="col-sm-4">Status:</dt>
+                        <dd class="col-sm-8">
+                            <span class="badge bg-@(Model.IsActive ? "success" : "secondary")">
+                                @(Model.IsActive ? "Active" : "Inactive")
+                            </span>
+                        </dd>
+
+                        @if (Model.LicenseExpirationDate.HasValue)
+                        {
+                            <dt class="col-sm-4">License Expiration:</dt>
+                            <dd class="col-sm-8">@Model.LicenseExpirationDate.Value.ToString("MM/dd/yyyy")</dd>
+                        }
+
+                        <dt class="col-sm-4">Total Appeals:</dt>
+                        <dd class="col-sm-8">@Model.TotalAppealsCount</dd>
+                    </dl>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a asp-action="Index" class="btn btn-secondary">
+                            <i class="bi bi-arrow-left"></i> Back to List
+                        </a>
+                        <a asp-action="Dashboard" asp-route-agentId="@Model.Id" class="btn btn-primary">
+                            <i class="bi bi-speedometer2"></i> View Dashboard
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+

@@ -1,0 +1,146 @@
+@model IEnumerable<TaxAppealPlatform.Application.DTOs.AgentDto>
+@{
+    ViewData["Title"] = "Agents";
+}
+
+<!-- 
+    Agents Index View
+    
+    Enterprise jQuery Practices:
+    1. Data Tables - Enhanced table functionality with sorting/filtering
+    2. AJAX Loading - Load agent data asynchronously
+    3. Search Functionality - Real-time search with debouncing
+    4. Modal Dialogs - Use modals for detailed views
+    5. Tooltips - Enhanced UX with Bootstrap tooltips
+-->
+
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <h2>Agents</h2>
+            <p class="text-muted">View and manage tax appeal agents.</p>
+        </div>
+    </div>
+
+    <!-- Search and Filter Section -->
+    <div class="row mb-3">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label for="agentSearch" class="form-label">Search Agents</label>
+                            <input type="text" id="agentSearch" class="form-control" placeholder="Search by name, email, or license number...">
+                        </div>
+                        <div class="col-md-3">
+                            <label for="statusFilter" class="form-label">Status</label>
+                            <select id="statusFilter" class="form-select">
+                                <option value="">All Statuses</option>
+                                <option value="active">Active</option>
+                                <option value="inactive">Inactive</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="licenseFilter" class="form-label">License Status</label>
+                            <select id="licenseFilter" class="form-select">
+                                <option value="">All</option>
+                                <option value="valid">Valid</option>
+                                <option value="expired">Expired</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2 d-flex align-items-end">
+                            <button type="button" id="clearFilters" class="btn btn-secondary w-100">
+                                <i class="bi bi-x-circle"></i> Clear
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Agents Grid -->
+    <div class="row" id="agentsContainer">
+        @if (Model.Any())
+        {
+            @foreach (var agent in Model)
+            {
+                <div class="col-md-4 mb-4 agent-card" 
+                     data-agent-id="@agent.Id"
+                     data-agent-name="@agent.FullName.ToLower()"
+                     data-agent-email="@agent.Email.ToLower()"
+                     data-agent-license="@agent.LicenseNumber.ToLower()"
+                     data-agent-status="@(agent.IsActive ? "active" : "inactive")"
+                     data-license-valid="@agent.IsLicenseValid.ToString().ToLower()">
+                    <div class="card h-100">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h6 class="mb-0">@agent.FullName</h6>
+                            <span class="badge bg-@(agent.IsActive ? "success" : "secondary")">
+                                @(agent.IsActive ? "Active" : "Inactive")
+                            </span>
+                        </div>
+                        <div class="card-body">
+                            <dl class="mb-0">
+                                <dt>Email:</dt>
+                                <dd>@agent.Email</dd>
+                                <dt>Phone:</dt>
+                                <dd>@agent.PhoneNumber</dd>
+                                <dt>License:</dt>
+                                <dd>
+                                    @agent.LicenseNumber
+                                    @if (!agent.IsLicenseValid)
+                                    {
+                                        <span class="badge bg-warning ms-2">Expired</span>
+                                    }
+                                </dd>
+                                <dt>Total Appeals:</dt>
+                                <dd>@agent.TotalAppealsCount</dd>
+                            </dl>
+                        </div>
+                        <div class="card-footer">
+                            <div class="d-grid gap-2">
+                                <a asp-action="Details" asp-route-id="@agent.Id" class="btn btn-sm btn-primary">
+                                    <i class="bi bi-eye"></i> View Details
+                                </a>
+                                <a asp-action="Dashboard" asp-route-agentId="@agent.Id" class="btn btn-sm btn-info">
+                                    <i class="bi bi-speedometer2"></i> Dashboard
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+        else
+        {
+            <div class="col-md-12">
+                <div class="alert alert-info" role="alert">
+                    <i class="bi bi-info-circle"></i> No agents found.
+                </div>
+            </div>
+        }
+    </div>
+
+    <!-- No Results Message (hidden by default) -->
+    <div id="noResultsMessage" class="alert alert-warning" role="alert" style="display: none;">
+        <i class="bi bi-exclamation-triangle"></i> No agents match your search criteria.
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/agents.js" asp-append-version="true"></script>
+    <script>
+        // Initialize Agents page functionality
+        (function ($) {
+            'use strict';
+
+            $(document).ready(function () {
+                if (typeof TaxAppealPlatform !== 'undefined' && TaxAppealPlatform.Agents) {
+                    TaxAppealPlatform.Agents.init();
+                }
+            });
+        })(jQuery);
+    </script>
+}
+
+

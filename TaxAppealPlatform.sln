@@ -1,0 +1,46 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TaxAppealPlatform.Domain", "TaxAppealPlatform.Domain\TaxAppealPlatform.Domain.csproj", "{E6C237C9-79EB-41B6-94AC-F6C1A790609F}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TaxAppealPlatform.Application", "TaxAppealPlatform.Application\TaxAppealPlatform.Application.csproj", "{67DFEDCA-3EB2-484B-A597-BC54C37F7AB4}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TaxAppealPlatform.Infrastructure", "TaxAppealPlatform.Infrastructure\TaxAppealPlatform.Infrastructure.csproj", "{B036308E-3E5A-49EC-8304-27D271992B90}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TaxAppealPlatform.Presentation", "TaxAppealPlatform.Presentation\TaxAppealPlatform.Presentation.csproj", "{DA6830C6-8EB6-4481-A24C-58A6F68CF8E4}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TaxAppealPlatform.Tests", "TaxAppealPlatform.Tests\TaxAppealPlatform.Tests.csproj", "{19B02BDB-9457-4422-B967-16513AC9E53E}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{E6C237C9-79EB-41B6-94AC-F6C1A790609F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{E6C237C9-79EB-41B6-94AC-F6C1A790609F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{E6C237C9-79EB-41B6-94AC-F6C1A790609F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{E6C237C9-79EB-41B6-94AC-F6C1A790609F}.Release|Any CPU.Build.0 = Release|Any CPU
+		{67DFEDCA-3EB2-484B-A597-BC54C37F7AB4}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{67DFEDCA-3EB2-484B-A597-BC54C37F7AB4}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{67DFEDCA-3EB2-484B-A597-BC54C37F7AB4}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{67DFEDCA-3EB2-484B-A597-BC54C37F7AB4}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B036308E-3E5A-49EC-8304-27D271992B90}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B036308E-3E5A-49EC-8304-27D271992B90}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B036308E-3E5A-49EC-8304-27D271992B90}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B036308E-3E5A-49EC-8304-27D271992B90}.Release|Any CPU.Build.0 = Release|Any CPU
+		{DA6830C6-8EB6-4481-A24C-58A6F68CF8E4}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{DA6830C6-8EB6-4481-A24C-58A6F68CF8E4}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{DA6830C6-8EB6-4481-A24C-58A6F68CF8E4}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{DA6830C6-8EB6-4481-A24C-58A6F68CF8E4}.Release|Any CPU.Build.0 = Release|Any CPU
+		{19B02BDB-9457-4422-B967-16513AC9E53E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{19B02BDB-9457-4422-B967-16513AC9E53E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{19B02BDB-9457-4422-B967-16513AC9E53E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{19B02BDB-9457-4422-B967-16513AC9E53E}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal

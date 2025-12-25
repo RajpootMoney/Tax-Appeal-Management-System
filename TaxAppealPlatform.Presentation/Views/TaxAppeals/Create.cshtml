@@ -1,0 +1,197 @@
+@model TaxAppealPlatform.Application.DTOs.FileTaxAppealRequest
+@{
+    ViewData["Title"] = "File New Tax Appeal";
+}
+
+<!-- 
+    Create Tax Appeal View
+    
+    Enterprise jQuery Practices:
+    1. Form Validation - Client-side validation with jQuery Validate
+    2. AJAX Form Submission - Submit without page reload
+    3. Real-time Validation - Validate fields as user types
+    4. Loading States - Show loading indicators during submission
+    5. Error Handling - Display validation errors inline
+    6. Success Feedback - Clear success messages
+    7. Progressive Enhancement - Form works without JavaScript
+-->
+
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a asp-action="Index">Tax Appeals</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">File New Appeal</li>
+                </ol>
+            </nav>
+            <h2>File New Tax Appeal</h2>
+            <p class="text-muted">Create and file a new tax appeal for a property.</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Appeal Information</h5>
+                </div>
+                <div class="card-body">
+                    <form id="fileAppealForm" asp-action="Create" method="post">
+                        @Html.AntiForgeryToken()
+
+                        <!-- Validation Summary -->
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label asp-for="PropertyId" class="form-label">Property <span class="text-danger">*</span></label>
+                                <input asp-for="PropertyId" class="form-control" placeholder="Enter Property ID" required />
+                                <span asp-validation-for="PropertyId" class="text-danger"></span>
+                                <small class="form-text text-muted">Enter the property ID for this appeal</small>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="CustomerId" class="form-label">Customer <span class="text-danger">*</span></label>
+                                <input asp-for="CustomerId" class="form-control" placeholder="Enter Customer ID" required />
+                                <span asp-validation-for="CustomerId" class="text-danger"></span>
+                                <small class="form-text text-muted">Enter the customer ID</small>
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label asp-for="AgentId" class="form-label">Agent <span class="text-danger">*</span></label>
+                                <select asp-for="AgentId" class="form-select" required>
+                                    <option value="">-- Select Agent --</option>
+                                    <!-- Agents will be loaded via AJAX -->
+                                </select>
+                                <span asp-validation-for="AgentId" class="text-danger"></span>
+                                <small class="form-text text-muted">Select the agent handling this appeal</small>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="TaxYear" class="form-label">Tax Year <span class="text-danger">*</span></label>
+                                <input asp-for="TaxYear" class="form-control" type="number" min="2000" max="@(DateTime.Now.Year + 1)" value="@DateTime.Now.Year" required />
+                                <span asp-validation-for="TaxYear" class="text-danger"></span>
+                                <small class="form-text text-muted">Enter the tax year for this appeal</small>
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label asp-for="OriginalTaxAmount" class="form-label">Original Tax Amount <span class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <span class="input-group-text">$</span>
+                                    <input asp-for="OriginalTaxAmount" class="form-control" type="number" step="0.01" min="0" placeholder="0.00" required />
+                                </div>
+                                <span asp-validation-for="OriginalTaxAmount" class="text-danger"></span>
+                                <small class="form-text text-muted">Enter the original tax amount assessed</small>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="AppealedTaxAmount" class="form-label">Appealed Tax Amount</label>
+                                <div class="input-group">
+                                    <span class="input-group-text">$</span>
+                                    <input asp-for="AppealedTaxAmount" class="form-control" type="number" step="0.01" min="0" placeholder="0.00" />
+                                </div>
+                                <span asp-validation-for="AppealedTaxAmount" class="text-danger"></span>
+                                <small class="form-text text-muted">Enter the amount you believe the tax should be</small>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="AppealReason" class="form-label">Appeal Reason</label>
+                            <textarea asp-for="AppealReason" class="form-control" rows="4" placeholder="Enter the reason for this appeal..."></textarea>
+                            <span asp-validation-for="AppealReason" class="text-danger"></span>
+                            <small class="form-text text-muted">Provide details about why you are appealing this tax assessment</small>
+                        </div>
+
+                        <!-- Loading Indicator -->
+                        <div id="formLoadingIndicator" class="text-center" style="display: none;">
+                            <div class="spinner-border text-primary" role="status">
+                                <span class="visually-hidden">Submitting...</span>
+                            </div>
+                            <p class="mt-2">Submitting appeal...</p>
+                        </div>
+
+                        <!-- Success Message -->
+                        <div id="successMessage" class="alert alert-success" role="alert" style="display: none;">
+                            <strong>Success!</strong> Appeal filed successfully.
+                        </div>
+
+                        <!-- Error Message -->
+                        <div id="errorMessage" class="alert alert-danger" role="alert" style="display: none;">
+                            <strong>Error:</strong> <span id="errorText"></span>
+                        </div>
+
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+                            <button type="submit" class="btn btn-primary" id="submitBtn">
+                                <i class="bi bi-file-earmark-check"></i> File Appeal
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Help Sidebar -->
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Help & Information</h5>
+                </div>
+                <div class="card-body">
+                    <h6>Required Fields</h6>
+                    <p class="small">Fields marked with <span class="text-danger">*</span> are required.</p>
+
+                    <h6>Tax Year</h6>
+                    <p class="small">Enter the tax year for which you are filing the appeal. This should be the year the tax was assessed.</p>
+
+                    <h6>Tax Amounts</h6>
+                    <p class="small">The original tax amount is what was assessed. The appealed amount is what you believe the tax should be. If the appealed amount is less than the original, you may be eligible for savings.</p>
+
+                    <h6>Appeal Reason</h6>
+                    <p class="small">Provide a clear explanation of why you are appealing. Common reasons include property assessment errors, market value discrepancies, or calculation mistakes.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+    <script src="~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js"></script>
+    <script src="~/js/taxAppeals.js" asp-append-version="true"></script>
+    <script>
+        // Initialize Create page functionality
+        (function ($) {
+            'use strict';
+
+            $(document).ready(function () {
+                // Load agents via AJAX
+                if (typeof TaxAppealPlatform !== 'undefined' && TaxAppealPlatform.TaxAppeals) {
+                    TaxAppealPlatform.TaxAppeals.loadAgents();
+                }
+
+                // Handle form submission with AJAX (progressive enhancement)
+                $('#fileAppealForm').on('submit', function (e) {
+                    // Allow normal form submission if JavaScript fails
+                    // For AJAX submission, uncomment the code below
+                    /*
+                    e.preventDefault();
+                    
+                    if ($(this).valid()) {
+                        TaxAppealPlatform.TaxAppeals.submitAppealForm($(this));
+                    }
+                    */
+                });
+
+                // Real-time validation feedback
+                $('input, select, textarea').on('blur', function () {
+                    $(this).valid();
+                });
+            });
+        })(jQuery);
+    </script>
+}
+
+

@@ -1,0 +1,79 @@
+@using TaxAppealPlatform.Infrastructure.Identity
+@model ApplicationUser
+@{
+    ViewData["Title"] = "Account Management";
+}
+
+<div class="row">
+    <div class="col-md-6">
+        <h2>Account Information</h2>
+        <hr />
+        
+        <dl class="row">
+            <dt class="col-sm-4">Name:</dt>
+            <dd class="col-sm-8">@Model.FirstName @Model.LastName</dd>
+            
+            <dt class="col-sm-4">Email:</dt>
+            <dd class="col-sm-8">@Model.Email</dd>
+            
+            <dt class="col-sm-4">Username:</dt>
+            <dd class="col-sm-8">@Model.UserName</dd>
+            
+            <dt class="col-sm-4">Roles:</dt>
+            <dd class="col-sm-8">
+                @if (ViewData["Roles"] is IList<string> roles && roles.Any())
+                {
+                    @string.Join(", ", roles)
+                }
+                else
+                {
+                    <span class="text-muted">No roles assigned</span>
+                }
+            </dd>
+            
+            <dt class="col-sm-4">Account Status:</dt>
+            <dd class="col-sm-8">
+                @if (Model.IsActive)
+                {
+                    <span class="badge bg-success">Active</span>
+                }
+                else
+                {
+                    <span class="badge bg-danger">Inactive</span>
+                }
+            </dd>
+            
+            <dt class="col-sm-4">Email Confirmed:</dt>
+            <dd class="col-sm-8">
+                @if (Model.EmailConfirmed)
+                {
+                    <span class="badge bg-success">Confirmed</span>
+                }
+                else
+                {
+                    <span class="badge bg-warning">Not Confirmed</span>
+                }
+            </dd>
+            
+            <dt class="col-sm-4">Last Login:</dt>
+            <dd class="col-sm-8">
+                @if (Model.LastLoginAt.HasValue)
+                {
+                    @Model.LastLoginAt.Value.ToString("g")
+                }
+                else
+                {
+                    <span class="text-muted">Never</span>
+                }
+            </dd>
+            
+            <dt class="col-sm-4">Account Created:</dt>
+            <dd class="col-sm-8">@Model.CreatedAt.ToString("g")</dd>
+        </dl>
+        
+        <div class="mt-3">
+            <a asp-controller="Home" asp-action="Index" class="btn btn-secondary">Back to Home</a>
+        </div>
+    </div>
+</div>
+

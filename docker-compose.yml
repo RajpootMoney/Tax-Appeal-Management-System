@@ -1,0 +1,38 @@
+version: '3.8'
+
+services:
+  # Main application
+  taxappeal-platform:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8080:80"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ConnectionStrings__DefaultConnection=Data Source=/app/data/taxappeal.db
+    volumes:
+      - ./data:/app/data
+    depends_on:
+      - redis
+    networks:
+      - taxappeal-network
+
+  # Optional Redis cache (for distributed caching)
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    networks:
+      - taxappeal-network
+    command: redis-server --appendonly yes
+
+volumes:
+  redis-data:
+
+networks:
+  taxappeal-network:
+    driver: bridge
+
